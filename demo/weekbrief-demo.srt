@@ -1,0 +1,44 @@
+1
+00:00:15,388 --> 00:00:20,407
+Nine commits over three weeks. Two older commits are left out of the week.
+
+2
+00:00:24,256 --> 00:00:30,267
+Two read-only tools. One write tool, declared as a plain tool,
+so the runtime asks before it runs.
+
+3
+00:00:34,175 --> 00:00:39,730
+Offline tests of the three tools, against a real temporary git repository.
+
+4
+00:00:44,259 --> 00:00:51,832
+The save tool checks the draft. A commit id that is not in the week is refused,
+the fix comes back as the error, and nothing is written.
+
+5
+00:00:58,102 --> 00:01:01,384
+The update is built from git history (--outline-only, no provider call):
+grouped by kind, every commit cited, correct since-last-week line.
+
+6
+00:01:01,384 --> 00:01:20,161
+A person answers y at the approval prompt. Nothing is written until then.
+
+7
+00:01:23,987 --> 00:01:32,496
+The saved file UPDATES/2026-W50.md. Every bullet cites a real commit id.
+
+8
+00:01:37,334 --> 00:02:05,006
+Run again on a second copy of the sample repository and answer n:
+nothing is written, there is no UPDATES folder.
+
+9
+00:02:07,319 --> 00:02:20,912
+77 tests, no provider needed.
+
+10
+00:02:25,396 --> 00:02:37,406
+What worked, what broke, and what we would change in OpenMinion.
+
