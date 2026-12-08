@@ -31,14 +31,24 @@ class ScriptedRouter:
         self.requests: list[dict] = []
         self.headers: list[dict] = []
         self.judge_style = "tool_call"
+        # Entry-step flake: the first `entry_refusals` entry calls ("purpose: decide")
+        # answer with plain text and no tool call, as a small local model sometimes does.
+        self.entry_refusals = 0
+        self.entry_calls = 0
+        self.freshness_sensitive = False
 
     def reply(self, prompt: str) -> str:
         low = prompt.lower()
         if "freshness-routing classifier" in low:
+            # freshness_sensitive: classify the request as needing live data, as the local
+            # 3B model's classifier did in every recorded run (then the runtime's guard
+            # refuses a text answer that called no tool).
+            live = self.freshness_sensitive
             return _tool_call("submit_output", {
-                "intent": "draft weekly update", "domain": "general", "time_sensitive": False,
-                "needs_live_data": False, "needs_sources": False, "needs_exact_date": False,
-                "answer_mode": "local_only", "reason": "uses local git history", "confidence": 0.9})
+                "intent": "draft weekly update", "domain": "general", "time_sensitive": live,
+                "needs_live_data": live, "needs_sources": False, "needs_exact_date": False,
+                "answer_mode": "browse_then_answer" if live else "local_only",
+                "reason": "recent" if live else "uses local git history", "confidence": 0.9})
         if "purpose: reflect" in low:
             return _tool_call("submit_output", {"items": []})
         if "turn-closure gate" in low:
@@ -57,6 +67,10 @@ class ScriptedRouter:
         if "typed finalization status" in low:
             return _tool_call("submit_output", {"status": "final_answer",
                                                 "reasoning": "the update was saved"})
+        if "purpose: decide" in low:
+            self.entry_calls += 1
+            if self.entry_calls <= self.entry_refusals:
+                return "start"
         done = set(re.findall(r"Successful tool calls already completed in this turn: ([^\n.]*)", prompt))
         done_text = " ".join(done)
         if "recent_commits" not in done_text:

@@ -11,6 +11,11 @@ from . import providers, store
 from .agent import build_agent, run_once
 from .tools import RunContext
 
+# The runtime's freshness guard replaces a text answer with this sentence when the
+# model answered at the entry step without calling a tool. It is the guard's own
+# fixed wording (openminion 0.1.25), not model prose.
+LIVE_DATA_REFUSAL = "Missing live-data evidence"
+
 
 def make_approver(auto_yes: bool, log_path: Path | None, context: RunContext | None = None):
     def approve(*args) -> bool:
@@ -65,10 +70,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--structure", choices=("git", "model"), default="git",
                    help="git: finish the draft from git history (grouped, every commit, correct "
                         "since-last-week line); model: save the draft as the model wrote it")
+    p.add_argument("--max-attempts", type=int, default=3,
+                   help="run the model again, up to this many attempts in total, when the "
+                        "runtime refuses with its live-data (freshness) message because the "
+                        "model answered without calling a tool (default: 3)")
     p.add_argument("--outline-only", action="store_true",
                    help="build the update from git history without calling a provider, show it, "
                         "and ask before saving")
     args = p.parse_args(argv)
+    if args.max_attempts < 1:
+        print("weekbrief: --max-attempts must be 1 or more", file=sys.stderr)
+        return 2
 
     updates = args.updates or (args.repo / "UPDATES")
     label = args.label or store.week_label()
@@ -84,12 +96,39 @@ def main(argv: list[str] | None = None) -> int:
         except providers.ProviderNotConfigured as exc:
             print(f"weekbrief: {exc}", file=sys.stderr)
             return 2
-    with build_agent(args.repo, updates, config, args.session, args.days, label,
-                     structure=args.structure, context=ctx) as agent:
-        result = run_once(agent, make_approver(args.yes, args.approval_log, ctx))
+    approve = make_approver(args.yes, args.approval_log, ctx)
+    base_session = args.session or f"weekbrief-{Path(args.repo).resolve().name}"
+    attempts = 0
+    while True:
+        attempts += 1
+        # A fresh session per attempt, so a retry does not carry the refused turn along.
+        session = base_session if attempts == 1 else f"{base_session}-attempt{attempts}"
+        with build_agent(args.repo, updates, config, session, args.days, label,
+                         structure=args.structure, context=ctx) as agent:
+            result = run_once(agent, approve)
+        if not is_live_data_refusal(result) or attempts >= args.max_attempts:
+            break
+        print(f"model answered without calling tools; retrying ({attempts + 1}/{args.max_attempts})",
+              file=sys.stderr)
     print(result.text)
     print(f"[state={result.run_state} llm_calls={result.stats.get('llm_calls')} tool_calls={result.stats.get('tool_calls')}]", file=sys.stderr)
+    if is_live_data_refusal(result):
+        print(f"weekbrief: the runtime refused with its live-data message on all {attempts} "
+              f"attempt(s); nothing was saved", file=sys.stderr)
+        return 1
     return 0
+
+
+def is_live_data_refusal(result) -> bool:
+    """True when the runtime ended the turn with its freshness-guard refusal and no
+    tool ran. Uses the guard's fixed sentence plus the run's tool-call count."""
+    text = str(getattr(result, "text", "") or "")
+    stats = getattr(result, "stats", None) or {}
+    try:
+        tool_calls = int(stats.get("tool_calls") or 0)
+    except (TypeError, ValueError):
+        tool_calls = 0
+    return LIVE_DATA_REFUSAL in text and tool_calls == 0
 
 
 def _outline_only(ctx: RunContext, auto_yes: bool) -> int:

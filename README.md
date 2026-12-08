@@ -38,11 +38,19 @@ python -m weekbrief --repo /tmp/sample-shop            # asks before saving
 python -m weekbrief --repo /tmp/sample-shop --yes      # approve automatically (scripted runs)
 ```
 
-Options: `--days` (window, default 7), `--label` (week label such as `2026-W50`), `--updates` (output folder, default `<repo>/UPDATES`), `--config` (path to an OpenMinion `agents.json`), `--session`, `--approval-log` (append every approval request as JSON), `--provider {ollama,cortensor,cortensor-portal}` (use that connection from the OpenMinion config for this run; see `docs/CORTENSOR.md`), `--structure {git,model}`, `--outline-only` (build the grouped update from git without calling a provider, show it, and ask before saving).
+Options: `--days` (window, default 7), `--label` (week label such as `2026-W50`), `--updates` (output folder, default `<repo>/UPDATES`), `--config` (path to an OpenMinion `agents.json`), `--session`, `--approval-log` (append every approval request as JSON), `--provider {ollama,cortensor,cortensor-portal}` (use that connection from the OpenMinion config for this run; see `docs/CORTENSOR.md`), `--structure {git,model}`, `--outline-only` (build the grouped update from git without calling a provider, show it, and ask before saving), `--max-attempts` (default 3; see below).
 
 The week label is the ISO week of the day of the run unless `--label` is given: Dec 7 to 13, 2026 is `2026-W50`, and from Dec 14 it is `2026-W51`.
 
 Run it again the next week against the same repository and the new update says what changed since the last one.
+
+**Retry when the model skips the tools.** A small local model sometimes answers at the runtime's entry step with plain text instead of calling a tool. The runtime then ends the turn with its freshness-guard message, `Missing live-data evidence for a freshness-sensitive answer`, and no tool ran. When the run result is that message and the tool-call count is 0, weekbrief runs the model again in a fresh session, up to `--max-attempts` attempts in total (default 3), and prints one line per retry:
+
+```
+model answered without calling tools; retrying (2/3)
+```
+
+If every attempt is refused, weekbrief prints the refusal, says nothing was saved, and exits with 1. The guard itself is not changed, and neither is the model's temperature. `--max-attempts 1` turns the retry off.
 
 ## Tests
 
@@ -51,7 +59,7 @@ pip install -e '.[test]'
 python -m pytest
 ```
 
-77 tests, no provider needed. They cover the git reader (windows, merges, commit kinds, bad input), the update store (week labels, path safety, atomic writes, the draft checks and their messages, including prose that only looks like a commit id), the deterministic outline and finishing step, the three tools against a real temporary repository, the approval prompt, and the provider switch against a local stand-in for a Cortensor Router. The full run needs a configured provider, so it is exercised by the recorded runs in `docs/`.
+83 tests, no provider needed. They cover the git reader (windows, merges, commit kinds, bad input), the update store (week labels, path safety, atomic writes, the draft checks and their messages, including prose that only looks like a commit id), the deterministic outline and finishing step, the three tools against a real temporary repository, the approval prompt, and the provider switch against a local stand-in for a Cortensor Router. The full run needs a configured provider, so it is exercised by the recorded runs in `docs/`.
 
 ## Layout
 

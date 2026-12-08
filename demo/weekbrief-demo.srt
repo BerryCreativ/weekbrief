@@ -17,28 +17,38 @@ The save tool checks the draft. A commit id that is not in the week is refused,
 the fix comes back as the error, and nothing is written.
 
 5
-00:00:58,102 --> 00:01:01,384
-The update is built from git history (--outline-only, no provider call):
-grouped by kind, every commit cited, correct since-last-week line.
+00:00:56,000 --> 00:01:06,200
+A real model call through a local Ollama model (Qwen2.5 3B, on CPU).
 
 6
-00:01:01,384 --> 00:01:20,161
-A person answers y at the approval prompt. Nothing is written until then.
+00:01:07,200 --> 00:01:13,200
+Time passes. The model answered without calling tools,
+so weekbrief retried (2/3).
 
 7
-00:01:23,987 --> 00:01:32,496
-The saved file UPDATES/2026-W50.md. Every bullet cites a real commit id.
+00:01:13,700 --> 00:01:34,200
+The approval prompt shows the full draft. A person answers y:
+nothing is written until then.
 
 8
-00:01:37,334 --> 00:02:05,006
+00:01:34,400 --> 00:01:39,000
+Time passes. Total: 762 seconds. The runtime's closing check was unavailable,
+so it marked the turn unverified. The file was saved at the approval.
+
+9
+00:01:42,600 --> 00:01:51,100
+The saved file UPDATES/2026-W50.md. Every bullet cites a real commit id.
+
+10
+00:01:52,034 --> 00:02:19,706
 Run again on a second copy of the sample repository and answer n:
 nothing is written, there is no UPDATES folder.
 
-9
-00:02:07,319 --> 00:02:20,912
-77 tests, no provider needed.
+11
+00:02:23,900 --> 00:02:48,300
+83 tests, no provider needed.
 
-10
-00:02:25,396 --> 00:02:37,406
+12
+00:02:49,096 --> 00:03:01,106
 What worked, what broke, and what we would change in OpenMinion.
 
