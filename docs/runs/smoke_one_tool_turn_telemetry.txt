@@ -1,0 +1,16 @@
+One-tool smoke turn: add two numbers (tool `add`, arguments a=17, b=25, result 42).
+Source: OpenMinion telemetry database written by the run (openminion 0.1.25, local Ollama, Qwen2.5 3B Instruct 4-bit, CPU).
+Copied fields only: time, event, purpose, tool, token usage. Times are local (CT).
+
+11:54:12  llm.call.completed  purpose=reflect  input_tokens=1477  output_tokens=72
+11:54:34  llm.call.completed  purpose=entry  input_tokens=2124  output_tokens=22
+11:54:55  llm.call.completed  purpose=freshness_classify  input_tokens=371  output_tokens=82
+11:54:55  tool.call.completed  status=success  output={"outputs": {"data": "42"}}
+11:55:22  llm.call.completed  purpose=act  input_tokens=2639  output_tokens=17
+11:55:30  llm.call.completed  purpose=act  input_tokens=2707  output_tokens=17
+11:56:10  llm.call.completed  purpose=act  input_tokens=2693  output_tokens=51
+11:56:52  llm.call.completed  purpose=judge  input_tokens=2226  output_tokens=31
+
+model calls (llm.call.completed): 7
+input tokens, summed over those calls: 14237
+output tokens, summed over those calls: 292

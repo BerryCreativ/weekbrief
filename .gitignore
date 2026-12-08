@@ -1,0 +1,21 @@
+# environments and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.om/
+.openminion/
+# local scratch and generated files
+/runs/
+_ollama/
+UPDATES/
+.weekbrief-*-agents.json
+*.whl
+# secrets
+.env
+.env.*
+*.key
+*.pem
+.DS_Store

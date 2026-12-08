@@ -1,0 +1,291 @@
+Traceback (most recent call last):
+  File "<path>", line 95, in run_async_compat
+    asyncio.get_running_loop()
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^
+RuntimeError: no running event loop
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<path>", line 546, in _prepare_llm_response
+    response = self.runtime.complete(
+        messages=self.loop_state.messages,
+    ...<4 lines>...
+        metadata=self.metadata,
+    )
+  File "<path>", line 639, in complete
+    response = self._client.call(request)
+  File "<path>", line 277, in call
+    raw_resp = self._invoke_traced_provider(
+        provider_req=provider_req,
+    ...<3 lines>...
+        inference_step=inference_step,
+    )
+  File "<path>", line 167, in _invoke_traced_provider
+    return run_async_compat(self._invoke(provider_req))
+  File "<path>", line 97, in run_async_compat
+    return asyncio.run(coro)
+           ~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "<path>", line 57, in _await_cancellable
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "<path>", line 75, in _invoke
+    return await self._invoke_provider_request(provider_request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<path>", line 757, in _invoke_provider_request
+    return self._llm_response_to_provider_response(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        completion_result.response,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        allowed_tool_names=allowed_tool_names,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<path>", line 666, in _llm_response_to_provider_response
+    raise ProviderError(
+    ...<3 lines>...
+    )
+openminion.modules.llm.providers.contracts.ProviderError: TIMEOUT: ollama request timed out: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "<path>", line 3, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "<path>", line 51, in main
+    result = run_once(agent, make_approver(args.yes, args.approval_log))
+  File "<path>", line 45, in run_once
+    return agent.run(
+           ~~~~~~~~~^
+        "Use the recent_commits tool to get the commit list, then the previous_update tool, "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        timeout_seconds=timeout_seconds,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<path>", line 394, in run
+    return self._run_once(
+           ~~~~~~~~~~~~~~^
+        message,
+        ^^^^^^^^
+    ...<4 lines>...
+        cancel_event=cancel_event,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<path>", line 348, in _run_once
+    raw = runtime.run_turn(
+        payload=payload,
+    ...<3 lines>...
+        trusted_subagent_context=run_context,
+    )
+  File "<path>", line 147, in run_turn
+    return run_turn_payload(
+        runtime=self,
+    ...<5 lines>...
+        trusted_subagent_context=trusted_subagent_context,
+    )
+  File "<path>", line 90, in run_turn_payload
+    result = execute_runtime_turn(
+        runtime=runtime,
+    ...<3 lines>...
+        cancel_event=cancel_event,
+    )
+  File "<path>", line 139, in execute_runtime_turn
+    return _execute_runtime_turn_impl(
+        runtime=runtime,
+    ...<4 lines>...
+        cancel_event=cancel_event,
+    )
+  File "<path>", line 61, in execute_runtime_turn
+    result = execute_gateway_turn_impl(
+        runtime=runtime,
+    ...<15 lines>...
+        cancel_event=cancel_event,
+    )
+  File "<path>", line 354, in execute_gateway_turn_impl
+    return _run_coro_sync(
+        lambda: await_with_cancel(
+    ...<25 lines>...
+        timeout=float(timeout_seconds),
+    )
+  File "<path>", line 90, in _run_coro_sync
+    raise error["exc"]
+  File "<path>", line 66, in _runner
+    result["value"] = loop.run_until_complete(build_coro())
+                      ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "<path>", line 79, in await_with_cancel
+    return await _await_cancellable(awaitable, cancel_event)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<path>", line 57, in _await_cancellable
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "<path>", line 50, in run_gateway_once_impl
+    return await gateway.run_once(**filtered_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<path>", line 619, in run_once
+    return await self.handle_message(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<15 lines>...
+    )
+    ^
+  File "<path>", line 273, in handle_message
+    return await self._handle_message_once(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<14 lines>...
+    )
+    ^
+  File "<path>", line 574, in _handle_message_once
+    return await self._turn_runner.run(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<17 lines>...
+    )
+    ^
+  File "<path>", line 142, in run
+    response = await self._execute_agent(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<14 lines>...
+    )
+    ^
+  File "<path>", line 358, in _execute_agent
+    response = await self._agent.run_turn(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+    )
+    ^
+  File "<path>", line 586, in run_turn
+    step_out = await asyncio.to_thread(
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<9 lines>...
+    )
+    ^
+  File "/usr/lib/python3.13/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "<path>", line 486, in _execute_turn
+    return run_with_autonomous_continuation(
+        runner,
+    ...<23 lines>...
+        **turn_kwargs,
+    )
+  File "<path>", line 396, in run_with_autonomous_continuation
+    result = runner.run(
+        session_id=session_id,
+    ...<12 lines>...
+        capture_id=capture_id,
+    )
+  File "<path>", line 573, in run
+    result = run_until_idle_runner_lifecycle(
+        self,
+    ...<8 lines>...
+        image_input=image_input,
+    )
+  File "<path>", line 172, in run_until_idle
+    last = _start_run(
+        runner,
+    ...<8 lines>...
+        image_input=image_input,
+    )
+  File "<path>", line 293, in _start_run
+    return runner.step(
+           ~~~~~~~~~~~^
+        session_id=session_id,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        image_input=image_input,
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<path>", line 663, in step
+    result = run_step(
+        self,
+    ...<7 lines>...
+        image_input=image_input,
+    )
+  File "<path>", line 360, in run_step
+    return _dispatch_tick_entry(
+        runner, state=state, logger=logger, tick_ctx=tick_ctx
+    )
+  File "<path>", line 234, in _dispatch_tick_entry
+    return dispatch_entry(
+        runner=runner,
+    ...<11 lines>...
+        ),
+    )
+  File "<path>", line 140, in dispatch
+    return _dispatch_impl(
+        runner=runner,
+    ...<2 lines>...
+        request=request,
+    )
+  File "<path>", line 47, in dispatch
+    return _dispatch_request(
+        runner=runner,
+    ...<3 lines>...
+        user_input=effective_user_input,
+    )
+  File "<path>", line 159, in _dispatch_request
+    return _invoke_and_finalize(
+        runner=runner,
+    ...<2 lines>...
+        request=request,
+    )
+  File "<path>", line 718, in _invoke_and_finalize
+    result = entry_barrel.invoke_decision_direct(
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        runner,
+        ^^^^^^^
+    ...<5 lines>...
+        logger=logger,
+        ^^^^^^^^^^^^^^
+    ).to_step_output()
+    ^
+  File "<path>", line 406, in invoke_decision_direct
+    return _dispatch_owner(owner)
+  File "<path>", line 379, in _dispatch_owner
+    return dispatch_execution_call(
+        owner.ctx,
+        mode_name=owner.mode_name,
+        execute=owner.execute_fn,
+    )
+  File "<path>", line 58, in dispatch_execution_call
+    result = execute(ctx)
+  File "<path>", line 567, in execute
+    outcome = run_loop(
+        loop_ctx_adapter,
+    ...<17 lines>...
+        ),
+    )
+  File "<path>", line 190, in run_adaptive_tool_loop
+    return runner.run()
+           ~~~~~~~~~~^^
+  File "<path>", line 489, in run
+    prepared = self._prepare_llm_response()
+  File "<path>", line 555, in _prepare_llm_response
+    return self._llm_call_failure_outcome(exc)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "<path>", line 479, in _llm_call_failure_outcome
+    _raise_provider_failure(exc)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "<path>", line 44, in _raise_provider_failure
+    raise provider_error from exc
+openminion.modules.llm.providers.contracts.ProviderError: TIMEOUT: The configured model provider timed out before it could return a decision (ollama request timed out: timed out). Please retry.

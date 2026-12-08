@@ -1,0 +1,8 @@
+- name: weekbrief
+  category: apps
+  owner: "@BerryCreativ"
+  collaborators: []
+  status: active
+  created: 2026-12-08
+  version: v0.1.0
+  tags: [openminion, git, weekly-update, approval, hackathon-5, python]
