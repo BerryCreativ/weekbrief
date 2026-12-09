@@ -7,7 +7,7 @@
 ## Current State
 
 - Runs end to end with openminion 0.1.25 and a local model.
-- 77 offline tests pass.
+- 94 offline tests pass.
 - `--provider` switch for Ollama, Cortensor Router and Cortensor Portal. The Cortensor Router path is tested against a local stand-in router only; no live Cortensor run (see docs/CORTENSOR.md).
 
 ## Next Steps

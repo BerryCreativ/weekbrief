@@ -161,6 +161,45 @@ def _bullet_commit(line: str, commits: list[Commit]) -> str | None:
     return ids[0] if len(set(ids)) == 1 else None
 
 
+_LABEL_WORDS = sorted(
+    {k.lower() for k in HEADINGS} | {v.lower() for v in HEADINGS.values()},
+    key=len, reverse=True)
+_LEADING_LABEL = re.compile(
+    r"^(?:\*\*|__)?\s*(?:" + "|".join(re.escape(w) for w in _LABEL_WORDS) + r")"
+    r"(?:\([^)]*\))?!?\s*:(?:\*\*|__)?\s*",
+    re.IGNORECASE)
+
+
+def strip_leading_kind_label(text: str) -> str:
+    """Drop a kind label at the start of a bullet's text ("Docs: explain ...",
+    "test(api): cover ..."), case-insensitive, including a repeated one
+    ("Docs: Docs: ...").
+
+    The bullet is placed under the matching "## Docs" style heading, so the label
+    would read twice. Returns "" when nothing is left.
+    """
+    out = text.strip()
+    for _ in range(3):
+        new = _LEADING_LABEL.sub("", out, count=1).strip()
+        if new == out:
+            break
+        out = new
+    return out
+
+
+def _kept_bullet(bullet: str | None, commit: Commit) -> str:
+    """The model's bullet for this commit without a leading kind label; the git
+    title when the model wrote none, or only the label (and the commit id)."""
+    fallback = f"- {commit.title} ({commit.sha})"
+    if bullet is None:
+        return fallback
+    text = strip_leading_kind_label(bullet[2:] if bullet.startswith("- ") else bullet)
+    rest = re.sub(r"[\s()\[\]`*_]", "", text.replace(commit.sha, ""))
+    if not rest:
+        return fallback
+    return "- " + text
+
+
 def finalize_draft(
     markdown: str, commits: list[Commit], previous: Previous, label: str
 ) -> tuple[str, list[str]]:
@@ -214,7 +253,7 @@ def finalize_draft(
         for head, items in group_commits(commits).items():
             out.append(f"## {head}")
             for c in items:
-                out.append(wording.get(c.sha.lower(), f"- {c.title} ({c.sha})"))
+                out.append(_kept_bullet(wording.get(c.sha.lower()), c))
             out.append("")
     else:
         out += ["No commits in this period.", ""]

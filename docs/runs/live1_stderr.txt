@@ -1,0 +1,45 @@
+model answered without calling tools; retrying (2/3)
+
+Approval needed: save_update
+  reason: call_56995761b5fe445980f6fb13b3ccc9da_1
+  --- draft as written by the model ---
+## Weekly update 2026-W50
+
+### Summary
+- New: match on product tags (40db13c), save cart between visits (cd98dca)
+- Fixed: order emails showed the wrong shipping date (76b94c5), checkout button stuck after a card error (033249b)
+- Docs: explain how to run the store locally (e4e2579)
+- Tests: cover empty-cart checkout (5c9889a)
+- Maintenance: update dependencies (ab37ce2)
+
+### Since last week
+This is the first saved update, so there is no earlier update to compare with.
+  -------------
+  --- will be written ---
+# Weekly update 2026-W50
+
+## New
+- match on product tags (40db13c)
+- save cart between visits (cd98dca)
+
+## Fixed
+- order emails showed the wrong shipping date (76b94c5)
+- checkout button stuck after a card error (033249b)
+
+## Docs
+- Docs: explain how to run the store locally (e4e2579)
+
+## Tests
+- Tests: cover empty-cart checkout (5c9889a)
+
+## Maintenance
+- Maintenance: update dependencies (ab37ce2)
+
+## Since last week
+This is the first saved update, so there is no earlier update to compare with.
+  -------------
+  note: added 4 commit(s) the draft did not cite: 76b94c5, 40db13c, 033249b, cd98dca
+  note: removed 2 bullet(s) that cite no commit from this week
+Write this file? [y/N] y
+openminion: [act] closure judgment unavailable; turn marked unverified and stopped. Inspect the closure judge before retrying; earlier tool side effects may exist.
+[state=completed llm_calls=9 tool_calls=3]
